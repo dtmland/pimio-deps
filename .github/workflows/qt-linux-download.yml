@@ -1,4 +1,4 @@
-name: Download Linux Qt archives
+name: Download and publish Linux Qt archives
 
 on:
   workflow_dispatch:
@@ -11,6 +11,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -37,3 +39,18 @@ jobs:
           path: qt-6.8.3-linux/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish immutable Qt Linux release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: qt-linux-6.8.3-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main" == "$GITHUB_SHA" ]]
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
+          gh release create "$RELEASE_TAG" qt-6.8.3-linux/* \
+            --verify-tag --title "$RELEASE_TAG" \
+            --notes "Qt 6.8.3 Linux x86_64 archives with upstream SHA-1 sidecars. SHA-1 values are served by the same upstream host and are not an independent authenticity check."
