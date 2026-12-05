@@ -42,5 +42,5 @@ jobs:
           tag="exiftool-13.64-windows-x64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
-          gh release create "$tag" dist/* --verify-tag \
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$tag" --notes "Verified upstream ExifTool 13.64 Windows x64 installer."
