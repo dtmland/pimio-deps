@@ -1,0 +1,40 @@
+name: Publish Visual Studio Build Tools bootstrapper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download bootstrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          asset=vs_BuildTools.exe
+          url=https://aka.ms/vs/17/release/vs_BuildTools.exe
+          echo "Downloading $url -> dist/$asset"
+          curl --fail --show-error --location --retry 4 --proto '=https' --proto-redir '=https' \
+            --output "dist/$asset" "$url"
+          (cd dist && sha256sum "$asset" > "$asset.sha256")
+
+      - name: Publish without overwrite
+        shell: bash
+        run: |
+          set -euo pipefail
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main" == "$GITHUB_SHA" ]]
+          tag="vs-build-tools-17-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          gh release create "$tag" dist/* --verify-tag \
+            --title "$tag" --notes "Visual Studio 17 Build Tools bootstrapper downloaded from Microsoft's moving release URL; checksum records this download."

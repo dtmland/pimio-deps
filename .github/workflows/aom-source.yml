@@ -1,0 +1,43 @@
+name: Publish AOM source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download and archive AOM source
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://aomedia.googlesource.com/aom.git
+          # https://aomedia.googlesource.com/aom/+/refs/tags/v3.14.1
+          commit=03087864cf4bea6abb0d28f95cf7843511413d8f
+          echo "Cloning $url tag v3.14.1"
+          git clone --depth 1 --branch v3.14.1 --single-branch "$url" aom
+          [[ "$(git -C aom rev-parse HEAD)" == "$commit" ]]
+          mkdir dist
+          asset=aom-3.14.1.tar.gz
+          git -C aom archive --format=tar --prefix=aom-3.14.1/ "$commit" | gzip -n > "dist/$asset"
+          (cd dist && sha256sum "$asset" > "$asset.sha256")
+
+      - name: Publish without overwrite
+        shell: bash
+        run: |
+          set -euo pipefail
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main" == "$GITHUB_SHA" ]]
+          tag="aom-3.14.1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          gh release create "$tag" dist/* --verify-tag \
+            --title "$tag" --notes "AOM v3.14.1 source archive, commit 03087864cf4bea6abb0d28f95cf7843511413d8f."

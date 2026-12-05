@@ -1,0 +1,42 @@
+name: Publish Windows NASM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download and verify NASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          asset=nasm-2.16.03-win64.zip
+          url="https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/win64/$asset"
+          echo "Downloading $url -> dist/$asset"
+          curl --fail --show-error --location --retry 4 --proto '=https' --proto-redir '=https' \
+            --output "dist/$asset" "$url"
+          # https://github.com/astral-sh/python-build-standalone/blob/ae42a050a41c441cdf2d79e5fbf2cf75577267eb/pythonbuild/downloads.json
+          printf '%s  %s\n' 3ee4782247bcb874378d02f7eab4e294a84d3d15f3f6ee2de2f47a46aa7226e6 "$asset" > "dist/$asset.sha256"
+          (cd dist && sha256sum --check "$asset.sha256")
+
+      - name: Publish without overwrite
+        shell: bash
+        run: |
+          set -euo pipefail
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main" == "$GITHUB_SHA" ]]
+          tag="nasm-2.16.03-windows-x64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          gh release create "$tag" dist/* --verify-tag \
+            --title "$tag" --notes "Verified upstream NASM 2.16.03 Windows x64 archive."

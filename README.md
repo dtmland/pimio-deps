@@ -1,22 +1,28 @@
 # pimio-deps
 
-This repository mirrors pinned dependencies as GitHub release assets. The
-workflows download and verify upstream files; they do not build, extract,
-repackage or test them.
+This repository mirrors dependencies as GitHub release assets. The workflows
+download upstream files or archive source; they do not build or test them.
 
 | Workflow | Published artifacts | Reviewed pins |
 | --- | --- | --- |
 | Linux Qt 6.8.3 | Original Linux x86-64 `.7z` archives, Qt source, ICU license, manifest, notice and `SHA256SUMS` | [Qt archive manifest](qt/linux-6.8.3-archives.tsv) and [workflow](.github/workflows/qt-linux-release.yml) |
 | Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
+| Windows NASM 2.16.03 | Original x64 ZIP and its `.sha256` file | [workflow](.github/workflows/nasm-windows-x64.yml) |
+| Visual Studio 17 Build Tools | Bootstrapper and its `.sha256` file | [workflow](.github/workflows/vs-build-tools.yml); upstream URL is not version-pinned |
+| AOM v3.14.1 | Source tarball and its `.sha256` file | [workflow](.github/workflows/aom-source.yml); upstream tag checked against a pinned commit |
 
 Qt's archives are installer components, not a ready-to-use SDK. The ExifTool
 asset is an installer, not the portable ZIP from older releases. Existing
 releases remain available for consumers that depend on those formats.
+The Visual Studio bootstrapper is not an offline layout: installation downloads
+additional components from Microsoft. Its URL can change between runs, and its
+generated checksum identifies the downloaded bytes but does not independently
+authenticate them. Review Microsoft's redistribution terms before publishing.
 
 ## Publishing
 
-Review the upstream URLs, independently reviewed checksums, source and
-redistribution requirements before running a workflow from the Actions tab on
+Review the upstream URLs, available independently reviewed checksums, source
+and redistribution requirements before running a workflow from the Actions tab on
 `main`. A checksum mismatch stops publication; do not replace a failed checksum
 with one calculated from the failed download. Each run creates a new tag using
 the run ID and attempt. Never replace assets under an existing tag; if a tag
