@@ -1,0 +1,19 @@
+Qt 6.8.3 Linux x86_64 SDK bundle
+
+The binary files are the Qt Company online-installer packages identified in
+linux-6.8.3-archives.tsv, with configuration files adjusted for relocation.
+Qt and its included third-party components have their own copyright notices
+and license terms. Preserve the license and attribution files in this bundle.
+Qt is available under commercial and various open-source licenses; see
+https://www.qt.io/licensing/ and https://doc.qt.io/qt-6/licenses-used-in-qt.html.
+The recipient is responsible for meeting the applicable license obligations.
+
+The corresponding Qt 6.8.3 source release, including third-party source and
+license information, is available at:
+https://download.qt.io/archive/qt/6.8/6.8.3/single/qt-everywhere-src-6.8.3.tar.xz
+Individual source modules are also available at:
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
+ICU source and license information: https://icu.unicode.org/download/ .
+These links are source references, not source archives included in this bundle;
+redistributors must independently verify that the source and notices meet their
+license obligations, including for any bundled third-party components.

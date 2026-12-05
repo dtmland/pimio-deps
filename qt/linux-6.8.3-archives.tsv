@@ -1,0 +1,10 @@
+# Qt online repository paths and SHA-256, reviewed against:
+# https://github.com/Vertexwahn/rules_qt6/blob/8a6d4cea7d95f7b39c12777c7231f021565b64cb/extension/versions/6.8.3.bzl
+# sha256<TAB>path relative to https://download.qt.io/online/qtsdkrepository/
+a2543496e1280c6fa348e0791def5026d5bde9e5749d9fc2244866ab0bee8aed	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345icu-linux-Rhel8.6-x86_64.7z
+d8fe882cae71284a7ca906b70b42840376882fe96f22fce1ba5a7a70ceeec799	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtbase-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
+6330a5ed0138393468be3ddcca458606e14a607f7191d8dbad3978004bdf29ee	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtdeclarative-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
+e330eb3abed3e0b9c9a278da971ec67306969f35020a3d54350a6ee86d57983d	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtsvg-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
+47690a6b5047560f60bd0426d7ed950aaf4ae45c51ade025964d4dd8be9589b3	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.addons.qtshadertools.linux_gcc_64/6.8.3-0-202503201345qtshadertools-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
+671f08723c657ff3b1d657dbda958a328711540a6b7221e5d42f9c5a573dc19c	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.addons.qtimageformats.linux_gcc_64/6.8.3-0-202503201345qtimageformats-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
+5d4fa3b0f8b84ad0d83b423362ccba8a77f295fbaf0bcdc19f1d355b8eb7cfaa	linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.addons.qtmultimedia.linux_gcc_64/6.8.3-0-202503201345qtmultimedia-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z
