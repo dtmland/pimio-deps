@@ -7,7 +7,7 @@ archive source; they do not build or test them.
 | Workflow | Published artifacts | Reviewed pins |
 | --- | --- | --- |
 | Linux Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-linux.txt), [workflow](.github/workflows/qt-linux-download.yml) |
-| Windows Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
+| Windows Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars, portable ExifTool 13.65 x64 ZIP and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
 | macOS Qt 6.8.3 | Seven original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-mac.txt), [workflow](.github/workflows/qt-mac-download.yml) |
 | Qt archive URL list | Resolved URLs as a 30-day Actions artifact | [workflow](.github/workflows/qt-archive-urls.yml) |
 | Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
@@ -22,8 +22,11 @@ Actions artifact. It downloads and checks each archive against Qt's adjacent
 The SHA-1 sidecars come from the same server and do not independently
 authenticate the downloads; generated `SHA256SUMS` files identify the archives
 and sidecars for later comparisons. Previously published releases remain
-available for consumers that depend on those formats. The ExifTool asset is
-an installer, not the portable ZIP from older releases.
+available for consumers that depend on those formats. The standalone ExifTool
+13.64 workflow publishes an installer. The Windows Qt workflow also includes
+`exiftool-13.65_64.zip` from SourceForge for portable use after extraction.
+Its ZIP integrity is checked and its generated SHA-256 is recorded in
+`SHA256SUMS`, but that checksum is not independently reviewed.
 The Visual Studio bootstrapper is not an offline layout: installation downloads
 additional components from Microsoft. Its URL can change between runs, and its
 generated checksum identifies the downloaded bytes but does not independently

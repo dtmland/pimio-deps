@@ -32,6 +32,20 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Download portable ExifTool
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --location --retry 4 --proto '=https' --proto-redir '=https' \
+            --output qt-6.8.3-windows/exiftool-13.65_64.zip \
+            "https://phoenixnap.dl.sourceforge.net/project/exiftool/exiftool-13.65_64.zip"
+          unzip -tq qt-6.8.3-windows/exiftool-13.65_64.zip
+          (cd qt-6.8.3-windows && sha256sum -- exiftool-13.65_64.zip >> SHA256SUMS)
+          {
+            echo '## Portable ExifTool 13.65 (Windows x64)'
+            echo 'ZIP integrity checked; its generated SHA-256 is not independently reviewed.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Qt Windows archives
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -53,4 +67,4 @@ jobs:
             -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
           gh release create "$RELEASE_TAG" qt-6.8.3-windows/* \
             --verify-tag --title "$RELEASE_TAG" \
-            --notes "Qt 6.8.3 Windows x64 archives with upstream SHA-1 sidecars. SHA-1 values are served by the same upstream host and are not an independent authenticity check."
+            --notes "Qt 6.8.3 Windows x64 archives with upstream SHA-1 sidecars and portable ExifTool 13.65 x64 ZIP. SHA-1 values are served by the same upstream host and are not an independent authenticity check. ExifTool's generated SHA-256 is not independently reviewed."
