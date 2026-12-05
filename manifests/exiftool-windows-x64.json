@@ -26,5 +26,5 @@
       "license": "CC0-1.0"
     }
   ],
-  "release_review": "Review the generated provenance inventory and upstream notices for every bundled native library and Perl module, including exact corresponding source and redistribution obligations. Configure required reviewers on the exiftool-release environment before dispatching. Ubuntu 24.04 innoextract 1.9 supports Inno Setup data versions through 6.0.5; unknown formats fail rather than being guessed."
+  "release_review": "Review the generated provenance inventory and upstream notices for every bundled native library and Perl module, including exact corresponding source and redistribution obligations. Configure required reviewers on the exiftool-release environment before dispatching. Ubuntu 24.04 innoextract 1.9 cannot parse this installer's Inno Setup 6.3.0 data; the workflow builds a pinned upstream revision that supports through 6.3.3 and records its commit in bundle provenance."
 }
