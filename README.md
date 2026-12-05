@@ -1,19 +1,26 @@
 # pimio-deps
 
-This repository mirrors dependencies as GitHub release assets. The workflows
-download upstream files or archive source; they do not build or test them.
+This repository makes dependency downloads available as GitHub release assets
+or temporary Actions artifacts. The workflows download upstream files or
+archive source; they do not build or test them.
 
 | Workflow | Published artifacts | Reviewed pins |
 | --- | --- | --- |
-| Linux Qt 6.8.3 | Original Linux x86-64 `.7z` archives, Qt source, ICU license, manifest, notice and `SHA256SUMS` | [Qt archive manifest](qt/linux-6.8.3-archives.tsv) and [workflow](.github/workflows/qt-linux-release.yml) |
+| Linux Qt 6.8.3 | Nine original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-linux.txt), [workflow](.github/workflows/qt-linux-download.yml) |
+| Windows Qt 6.8.3 | Nine original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
+| macOS Qt 6.8.3 | Seven original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-mac.txt), [workflow](.github/workflows/qt-mac-download.yml) |
+| Qt archive URL list | Resolved URLs as a 30-day Actions artifact | [workflow](.github/workflows/qt-archive-urls.yml) |
 | Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
 | Windows NASM 2.16.03 | Original x64 ZIP and its `.sha256` file | [workflow](.github/workflows/nasm-windows-x64.yml) |
 | Visual Studio 17 Build Tools | Bootstrapper and its `.sha256` file | [workflow](.github/workflows/vs-build-tools.yml); upstream URL is not version-pinned |
 | AOM v3.14.1 | Source tarball and its `.sha256` file | [workflow](.github/workflows/aom-source.yml); upstream tag checked against a pinned commit |
 
-Qt's archives are installer components, not a ready-to-use SDK. The ExifTool
-asset is an installer, not the portable ZIP from older releases. Existing
-releases remain available for consumers that depend on those formats.
+Qt's archives are installer components, not a ready-to-use SDK. The Qt
+download workflows create temporary Actions artifacts, not GitHub releases.
+Their generated `SHA256SUMS` files identify the downloaded bytes but do not
+independently authenticate them. Previously published releases remain
+available for consumers that depend on those formats. The ExifTool asset is
+an installer, not the portable ZIP from older releases.
 The Visual Studio bootstrapper is not an offline layout: installation downloads
 additional components from Microsoft. Its URL can change between runs, and its
 generated checksum identifies the downloaded bytes but does not independently
@@ -22,11 +29,12 @@ authenticate them. Review Microsoft's redistribution terms before publishing.
 ## Publishing
 
 Review the upstream URLs, available independently reviewed checksums, source
-and redistribution requirements before running a workflow from the Actions tab on
-`main`. A checksum mismatch stops publication; do not replace a failed checksum
-with one calculated from the failed download. Each run creates a new tag using
-the run ID and attempt. Never replace assets under an existing tag; if a tag
-was created before a failure, leave it alone and use a new run.
+and redistribution requirements before running a workflow from the Actions tab.
+Release-publishing workflows should be run from `main`. A checksum mismatch
+stops release publication; do not replace a failed checksum with one calculated
+from the failed download. Each release run creates a new tag using the run ID
+and attempt. Never replace assets under an existing tag; if a tag was created
+before a failure, leave it alone and use a new run.
 
 Automated checks do not establish license compliance. Review and preserve
 applicable notices and provide corresponding source as required. The Qt
@@ -43,24 +51,28 @@ and their licenses before redistribution.
 
 Run **List Qt archive URLs** from the Actions tab and select a desktop platform
 or `all`. The run summary and downloadable `qt-archive-urls` workflow artifact
-list the URLs selected by aqtinstall 3.3.0 for Qt 6.8.3, the base archives,
-`qtmultimedia` and `qtimageformats`. The script can also be run locally with
-Python 3 and `aqtinstall==3.3.0`:
+list URLs selected by aqtinstall 3.3.0 for Qt 6.8.3. To download the fixed
+platform URL lists, run **Download Linux Qt archives**, **Download Windows Qt
+archives**, or **Download macOS Qt archives** from Actions. Each produces a
+30-day artifact with the archives and a generated `SHA256SUMS` file. Those
+checksums are not independently reviewed.
+
+The URL list script can also be run locally with Python 3 and
+`aqtinstall==3.3.0`:
 
 ```sh
 bash qt/qt-archive-urls.sh [linux|windows|mac|all]
 ```
 
 Set `QT_BASE_URL` to use a Qt repository mirror. The list is resolved from
-upstream metadata at run time, not from the reviewed Linux manifest. Compare
-the lists before publishing: the default base selection can contain more
-archives than the intentionally limited manifest. This workflow does not
-download archives, verify their checksums, or establish source provenance or
-license compliance.
+upstream metadata at run time and can differ from the fixed lists used by the
+download workflows. Neither URL listing nor downloading independently verifies
+archive checksums, source provenance, or license compliance.
 
 ## Consuming
 
-Pin the release tag, exact asset name and SHA-256 together. For example:
+For release assets, pin the release tag, exact asset name and SHA-256 together.
+For example:
 
 ```sh
 tag='<reviewed-release-tag>'

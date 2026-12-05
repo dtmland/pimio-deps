@@ -54,3 +54,4 @@ jobs:
           name: qt-archive-urls
           path: qt-archive-urls.txt
           if-no-files-found: error
+          retention-days: 30
