@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.24)
+project(qt_probe LANGUAGES CXX)
+find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Core Gui Multimedia)
+add_executable(qt-probe main.cpp)
+target_link_libraries(qt-probe PRIVATE Qt6::Gui Qt6::Multimedia)

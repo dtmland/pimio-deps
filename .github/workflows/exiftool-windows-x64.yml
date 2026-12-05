@@ -1,0 +1,94 @@
+name: ExifTool Windows x64 bundle
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends innoextract
+          innoextract --version
+      - name: Verify installer and build bundle
+        run: python3 scripts/build-exiftool-windows.py
+      - name: Upload bundle for validation
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: exiftool-windows-x64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.test.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dist
+          merge-multiple: true
+      - name: Validate archive and portable runtime
+        id: test
+        shell: pwsh
+        run: ./scripts/test-exiftool-windows.ps1
+
+  publish:
+    needs: [build, smoke]
+    runs-on: ubuntu-24.04
+    environment: exiftool-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dist
+          merge-multiple: true
+      - name: Verify tested archive and publish a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          COMMIT_SHA: ${{ github.sha }}
+          TESTED_SHA: ${{ needs.smoke.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$GH_REPO/environments/exiftool-release" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers | length] | any(. > 0)' | grep -qx true; then
+            echo "The exiftool-release environment must have required reviewers, and its configuration must be readable." >&2
+            exit 1
+          fi
+          cd dist
+          archive=exiftool-13.64-windows-x64.zip
+          sha256sum --check "$archive.sha256"
+          actual=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          test "$actual" = "$TESTED_SHA"
+          tag="exiftool-13.64-windows-x64-${RUN_ID}-${RUN_ATTEMPT}"
+          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$COMMIT_SHA"
+          gh release create "$tag" "$archive" "$archive.sha256" --verify-tag \
+            --title "ExifTool 13.64 Windows x64 ($RUN_ID-$RUN_ATTEMPT)" \
+            --notes "Portable bundle extracted from the pinned upstream installer. See PIMIO-PROVENANCE.json in the ZIP."

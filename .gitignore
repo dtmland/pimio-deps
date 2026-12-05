@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+/exiftool-build/
+/dist/
+/qt-linux-work/
+/qt-linux-dist/
+/pimio-smoke-source/

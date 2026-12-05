@@ -1,0 +1,30 @@
+{
+  "name": "ExifTool",
+  "version": "13.64",
+  "architecture": "x64",
+  "installer_url": "https://oliverbetz.de/cms/files/Artikel/ExifTool-for-Windows/ExifTool_install_13.64_64.exe",
+  "installer_sha256": "7c5a343f221221c049c7a628a06bebdd6d2ced5b1e36f0af50f0e499b2405f48",
+  "upstream_page": "https://oliverbetz.de/pages/Artikel/ExifTool-for-Windows",
+  "winget_manifest": "https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml",
+  "archive": "exiftool-13.64-windows-x64.zip",
+  "components": [
+    {
+      "name": "ExifTool 13.64",
+      "source": "https://downloads.sourceforge.net/project/exiftool/Image-ExifTool-13.64.tar.gz",
+      "license": "Perl terms: Artistic License or GPL-1.0-or-later"
+    },
+    {
+      "name": "Perl 5.32.1 in Strawberry Perl 5.32.1.1",
+      "source": "https://www.cpan.org/src/5.0/perl-5.32.1.tar.gz",
+      "distribution_build_recipe": "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/blob/master/share/64bit-5.32.1.1.pp",
+      "distribution_component_versions": "https://strawberryperl.com/release-notes/5.32.1.1-64bit.html",
+      "license": "Perl terms: Artistic License or GPL-1.0-or-later; bundled modules and native libraries may have additional terms"
+    },
+    {
+      "name": "Oliver Betz launcher",
+      "source_page": "https://oliverbetz.de/pages/Artikel/Portable-Perl-Applications",
+      "license": "CC0-1.0"
+    }
+  ],
+  "release_review": "Review the generated provenance inventory and upstream notices for every bundled native library and Perl module, including exact corresponding source and redistribution obligations. Configure required reviewers on the exiftool-release environment before dispatching. Ubuntu 24.04 innoextract 1.9 supports Inno Setup data versions through 6.0.5; unknown formats fail rather than being guessed."
+}
