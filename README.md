@@ -39,6 +39,25 @@ the [upstream distribution](https://oliverbetz.de/pages/Artikel/ExifTool-for-Win
 and [launcher source](https://oliverbetz.de/pages/Artikel/Portable-Perl-Applications)
 and their licenses before redistribution.
 
+## Inspecting Qt archive URLs
+
+Run **List Qt archive URLs** from the Actions tab and select a desktop platform
+or `all`. The run summary and downloadable `qt-archive-urls` workflow artifact
+list the URLs selected by aqtinstall 3.3.0 for Qt 6.8.3, the base archives,
+`qtmultimedia` and `qtimageformats`. The script can also be run locally with
+Python 3 and `aqtinstall==3.3.0`:
+
+```sh
+bash qt/qt-archive-urls.sh [linux|windows|mac|all]
+```
+
+Set `QT_BASE_URL` to use a Qt repository mirror. The list is resolved from
+upstream metadata at run time, not from the reviewed Linux manifest. Compare
+the lists before publishing: the default base selection can contain more
+archives than the intentionally limited manifest. This workflow does not
+download archives, verify their checksums, or establish source provenance or
+license compliance.
+
 ## Consuming
 
 Pin the release tag, exact asset name and SHA-256 together. For example:

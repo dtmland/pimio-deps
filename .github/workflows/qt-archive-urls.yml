@@ -1,0 +1,56 @@
+name: List Qt archive URLs
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Desktop platform
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - mac
+        default: all
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install aqtinstall
+        run: |
+          python3 -m venv "$RUNNER_TEMP/aqt-venv"
+          "$RUNNER_TEMP/aqt-venv/bin/python" -m pip install 'aqtinstall==3.3.0'
+          echo "$RUNNER_TEMP/aqt-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve archive URLs
+        shell: bash
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          bash qt/qt-archive-urls.sh "$PLATFORM" > qt-archive-urls.txt
+          cat qt-archive-urls.txt
+          {
+            echo '## Qt archive URLs'
+            echo '```'
+            cat qt-archive-urls.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload URL list
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qt-archive-urls
+          path: qt-archive-urls.txt
+          if-no-files-found: error
