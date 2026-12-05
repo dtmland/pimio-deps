@@ -50,7 +50,7 @@ jobs:
           done < qt/linux-6.8.3-archives.tsv
 
           source_file=qt-everywhere-src-6.8.3.tar.xz
-          download "https://download.qt.io/official_releases/qt/6.8/6.8.3/single/$source_file" "qt-linux-dist/$source_file"
+          download "https://download.qt.io/archive/qt/6.8/6.8.3/single/$source_file" "qt-linux-dist/$source_file"
           # https://github.com/tungcorn/spacelens/blob/6779ec6b2e1a38a3d1afae7236c1150e5234c8e5/packaging/qt-source/SOURCE_IDENTITY.txt
           printf '%s  %s\n' cdd3a69967208276bb01af7ace7dba0ba53e679f886a4cbe624225c60fb73f2c "qt-linux-dist/$source_file" | sha256sum --check
 
