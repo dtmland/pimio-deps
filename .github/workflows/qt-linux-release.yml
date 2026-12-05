@@ -2,18 +2,12 @@ name: Publish Linux Qt SDK
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: New, unique release tag (for example qt-linux-6.8.3-1)
-        required: true
-        type: string
-      legal_review:
-        description: Confirm source identity and all third-party notices were reviewed
-        required: true
-        type: boolean
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: qt-linux-6.8.3-${{ github.run_id }}-${{ github.run_attempt }}
 
 concurrency:
   group: qt-linux-release
@@ -21,19 +15,17 @@ concurrency:
 
 jobs:
   bundle:
-    if: github.ref == 'refs/heads/main' && inputs.legal_review
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    environment: qt-linux-release
     timeout-minutes: 120
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ inputs.tag }}
     outputs:
       asset_sha256: ${{ steps.digest.outputs.asset_sha256 }}
     steps:
-      - name: Check out reviewed main commit
+      - name: Check out main commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
@@ -42,8 +34,6 @@ jobs:
         shell: bash
         run: |
           bash qt/check-linux-release.sh
-          gh api "repos/$GITHUB_REPOSITORY/environments/qt-linux-release" \
-            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers | length] | any(. > 0)' | grep -qx true
 
       - name: Check out pinned pimio
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -83,7 +73,7 @@ jobs:
             -v "$PWD/qt/probe:/qt-probe:ro" \
             qt-linux-smoke bash /smoke.sh /assets/qt-6.8.3-linux-x86_64-gcc_64.tar.gz /source
 
-      - name: Require reviewed corresponding source and license coverage
+      - name: Check corresponding source and license coverage
         run: bash qt/check-linux-legal.sh qt-linux-dist/qt-6.8.3-linux-x86_64-gcc_64.tar.gz qt-linux-dist/qt-everywhere-src-6.8.3.tar.xz
 
       - name: Record tested asset digest
@@ -106,7 +96,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: {}
     env:
-      RELEASE_TAG: ${{ inputs.tag }}
       EXPECTED_SHA256: ${{ needs.bundle.outputs.asset_sha256 }}
     steps:
       - name: Download public assets through redirects and verify

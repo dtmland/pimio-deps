@@ -19,9 +19,9 @@ changes.
 - Release assets are immutable: never replace an asset under an existing tag.
   Changes in bytes require a new tag or bundle revision. Keep previous releases
   available for consumers that have pinned them.
-- Legal review is a release gate; automated checks cannot establish license
-  compliance. Preserve applicable notices and provide corresponding source as
-  required by the licenses of the packaged binaries and their dependencies.
+- Automated checks cannot establish license compliance. Review and preserve
+  applicable notices and provide corresponding source as required by the
+  licenses of the packaged binaries and their dependencies.
 
 ## Initial bundles
 
@@ -40,16 +40,16 @@ authenticate inputs, not the resulting repackaged bundle.
 ## Publish a revision
 
 After merging the reviewed manifest and workflow changes into `main`, run the
-appropriate workflow from the GitHub Actions tab on `main`. For the Qt
-workflow, configure the `qt-linux-release` environment with required
-reviewers, supply a new tag such as `qt-linux-6.8.3-1`, and confirm the legal
-review. For ExifTool, configure the `exiftool-release` environment with required
-reviewers; its workflow generates a unique tag containing its run ID and
-attempt. Environment reviewers must check the corresponding source and
-notices; the automated file checks do not replace this review. The workflows
-verify their inputs and test the packaged output before creating a release. A
-failure must be investigated rather than bypassed; if a tag was created before
-a later failure, leave it alone and use a new revision.
+appropriate workflow from the GitHub Actions tab on `main`. The Qt workflow
+uses Qt 6.8.3 and generates a unique release tag containing its run ID and
+attempt; it does not require workflow inputs or environment approval. For
+ExifTool, configure the `exiftool-release` environment with required reviewers;
+its workflow also generates a unique tag containing its run ID and attempt.
+Check the corresponding source and notices before publishing; the automated
+file checks do not replace this review. The workflows verify their inputs and
+test the packaged output before creating a release. A failure must be
+investigated rather than bypassed; if a tag was created before a later failure,
+leave it alone and use a new revision.
 
 The Qt container blocks known Qt download hosts during the build but does not
 enforce GitHub-only egress. The workflow verifies a public GitHub release

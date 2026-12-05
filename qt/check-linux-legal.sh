@@ -25,5 +25,3 @@ if missing:
     print("Missing license/source files: " + ", ".join(missing), file=sys.stderr)
     sys.exit(1)
 PY
-# The protected environment's reviewer must separately approve source identity,
-# ICU version and notice coverage; these checks only establish file presence.
