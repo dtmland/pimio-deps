@@ -37,14 +37,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          asset=exiftool-13.65_64.zip
+          asset=exiftool-13.64_64.zip
           curl --fail --show-error --location --retry 4 --proto '=https' --proto-redir '=https' \
             --output "dist/$asset" \
-            "https://phoenixnap.dl.sourceforge.net/project/exiftool/$asset"
+            "https://sourceforge.net/projects/exiftool/files/$asset/download"
           unzip -tq "dist/$asset"
           (cd dist && sha256sum -- "$asset" > "$asset.sha256")
           {
-            echo '## Portable ExifTool 13.65 (Windows x64)'
+            echo '## Portable ExifTool 13.64 (Windows x64)'
             echo 'ZIP integrity checked; its generated SHA-256 is not independently reviewed.'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -58,4 +58,4 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
           gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$tag" --notes "Verified upstream ExifTool 13.64 Windows x64 installer, plus portable ExifTool 13.65 x64 ZIP. The portable ZIP's generated SHA-256 is not independently reviewed."
+            --title "$tag" --notes "Verified upstream ExifTool 13.64 Windows x64 installer, plus portable ExifTool 13.64 x64 ZIP. The portable ZIP's generated SHA-256 is not independently reviewed."
