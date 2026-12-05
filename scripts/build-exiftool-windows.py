@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -64,6 +65,9 @@ def main():
         if not license_members or licenses.testzip():
             raise RuntimeError("Strawberry Perl license archive is empty or corrupt")
 
+    extractor_commit = os.environ.get("INNOEXTRACT_SOURCE_COMMIT")
+    if not extractor_commit:
+        raise RuntimeError("INNOEXTRACT_SOURCE_COMMIT must identify the pinned extractor source")
     output = Path("dist")
     output.mkdir(exist_ok=False)
     archive = output / manifest["archive"]
@@ -71,6 +75,7 @@ def main():
     provenance = {
         **manifest,
         "extraction": extractor_version,
+        "extraction_source_commit": extractor_commit,
         "source": "Files extracted from the checksum-verified upstream Inno Setup installer; app contents are at ZIP root. Other extracted installer files are under upstream-installer-extra.",
         "strawberry_license_archive_members": license_members,
         "extracted_files": {
