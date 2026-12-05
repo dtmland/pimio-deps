@@ -24,7 +24,7 @@ jobs:
           bash qt/download-archives.sh windows
           {
             echo '## Windows Qt archives'
-            echo 'SHA256SUMS records the downloaded files; it is not an independently reviewed checksum manifest.'
+            echo 'Archive SHA-1 values were checked against Qt sidecars. SHA256SUMS covers archives and sidecars but is not independently reviewed.'
             echo '```'
             cat qt-6.8.3-windows/SHA256SUMS
             echo '```'

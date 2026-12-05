@@ -6,9 +6,9 @@ archive source; they do not build or test them.
 
 | Workflow | Published artifacts | Reviewed pins |
 | --- | --- | --- |
-| Linux Qt 6.8.3 | Nine original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-linux.txt), [workflow](.github/workflows/qt-linux-download.yml) |
-| Windows Qt 6.8.3 | Nine original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
-| macOS Qt 6.8.3 | Seven original `.7z` archives and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-mac.txt), [workflow](.github/workflows/qt-mac-download.yml) |
+| Linux Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-linux.txt), [workflow](.github/workflows/qt-linux-download.yml) |
+| Windows Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
+| macOS Qt 6.8.3 | Seven original `.7z` archives, upstream `.sha1` sidecars and generated `SHA256SUMS` as a 30-day Actions artifact | [URL list](qt/qt-archives-mac.txt), [workflow](.github/workflows/qt-mac-download.yml) |
 | Qt archive URL list | Resolved URLs as a 30-day Actions artifact | [workflow](.github/workflows/qt-archive-urls.yml) |
 | Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
 | Windows NASM 2.16.03 | Original x64 ZIP and its `.sha256` file | [workflow](.github/workflows/nasm-windows-x64.yml) |
@@ -17,10 +17,12 @@ archive source; they do not build or test them.
 
 Qt's archives are installer components, not a ready-to-use SDK. The Qt
 download workflows create temporary Actions artifacts, not GitHub releases.
-Their generated `SHA256SUMS` files identify the downloaded bytes but do not
-independently authenticate them. Previously published releases remain
-available for consumers that depend on those formats. The ExifTool asset is
-an installer, not the portable ZIP from older releases.
+They download and check each archive against Qt's adjacent `.sha1` sidecar.
+The SHA-1 sidecars come from the same server and do not independently
+authenticate the downloads; generated `SHA256SUMS` files identify the archives
+and sidecars for later comparisons. Previously published releases remain available for
+consumers that depend on those formats. The ExifTool asset is an installer,
+not the portable ZIP from older releases.
 The Visual Studio bootstrapper is not an offline layout: installation downloads
 additional components from Microsoft. Its URL can change between runs, and its
 generated checksum identifies the downloaded bytes but does not independently
@@ -54,8 +56,10 @@ or `all`. The run summary and downloadable `qt-archive-urls` workflow artifact
 list URLs selected by aqtinstall 3.3.0 for Qt 6.8.3. To download the fixed
 platform URL lists, run **Download Linux Qt archives**, **Download Windows Qt
 archives**, or **Download macOS Qt archives** from Actions. Each produces a
-30-day artifact with the archives and a generated `SHA256SUMS` file. Those
-checksums are not independently reviewed.
+30-day artifact with the archives, Qt `.sha1` sidecars, and a generated
+`SHA256SUMS` file. The workflow verifies
+the `.sha1` values, which are fetched from the same server as the archives and
+are not independent authenticity checks.
 
 The URL list script can also be run locally with Python 3 and
 `aqtinstall==3.3.0`:
@@ -66,8 +70,9 @@ bash qt/qt-archive-urls.sh [linux|windows|mac|all]
 
 Set `QT_BASE_URL` to use a Qt repository mirror. The list is resolved from
 upstream metadata at run time and can differ from the fixed lists used by the
-download workflows. Neither URL listing nor downloading independently verifies
-archive checksums, source provenance, or license compliance.
+download workflows. The downloader checks files against Qt's `.sha1` sidecars,
+but those are fetched from the same server and do not independently establish
+authenticity, source provenance, or license compliance.
 
 ## Consuming
 
