@@ -39,5 +39,5 @@ jobs:
           tag="aom-3.14.1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
-          gh release create "$tag" dist/* --verify-tag \
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$tag" --notes "AOM v3.14.1 source archive, commit 03087864cf4bea6abb0d28f95cf7843511413d8f."
