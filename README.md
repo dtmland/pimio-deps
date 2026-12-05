@@ -1,109 +1,51 @@
 # pimio-deps
 
-This repository publishes pinned dependency bundles for environments that can
-reach GitHub but not the original download hosts. It does not choose dependency
-versions for downstream projects: pimio owns its Qt pins and libumm owns its
-ExifTool pin. Publishing a bundle and adopting it downstream are separate
-changes.
+This repository mirrors pinned dependencies as GitHub release assets. The
+workflows download and verify upstream files; they do not build, extract,
+repackage or test them.
 
-## Publishing principles
+| Workflow | Published artifacts | Reviewed pins |
+| --- | --- | --- |
+| Linux Qt 6.8.3 | Original Linux x86-64 `.7z` archives, Qt source, ICU license, manifest, notice and `SHA256SUMS` | [Qt archive manifest](qt/linux-6.8.3-archives.tsv) and [workflow](.github/workflows/qt-linux-release.yml) |
+| Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
 
-- Mirror only the artifacts needed by consumers. If the required platform
-  binary is already available from a GitHub release, pin that release directly
-  instead. A source repository alone is not a substitute for a required binary.
-- Review the manifest and redistribution requirements before publishing.
-  Downloads must match reviewed SHA-256 values before they are unpacked. Do not
-  replace a failed checksum with one calculated from the failed download.
-- Test the final bundle, not just its upstream inputs. Publication must be
-  blocked if integrity checks or platform smoke tests fail.
-- Release assets are immutable: never replace an asset under an existing tag.
-  Changes in bytes require a new tag or bundle revision. Keep previous releases
-  available for consumers that have pinned them.
-- Automated checks cannot establish license compliance. Review and preserve
-  applicable notices and provide corresponding source as required by the
-  licenses of the packaged binaries and their dependencies.
+Qt's archives are installer components, not a ready-to-use SDK. The ExifTool
+asset is an installer, not the portable ZIP from older releases. Existing
+releases remain available for consumers that depend on those formats.
 
-## Initial bundles
+## Publishing
 
-| Bundle | Upstream selection | Reviewed inputs | Release asset |
-| --- | --- | --- | --- |
-| Linux x86-64 Qt SDK | Qt 6.8.3, `gcc_64`, `qtmultimedia` and `qtimageformats` | `qt/linux-6.8.3-archives.tsv` | `qt-6.8.3-linux-x86_64-gcc_64.tar.gz` |
-| Windows x64 ExifTool | Oliver Betz ExifTool 13.64 installer as pinned by winget | `manifests/exiftool-windows-x64.json` | `exiftool-13.64-windows-x64.zip` |
+Review the upstream URLs, independently reviewed checksums, source and
+redistribution requirements before running a workflow from the Actions tab on
+`main`. A checksum mismatch stops publication; do not replace a failed checksum
+with one calculated from the failed download. Each run creates a new tag using
+the run ID and attempt. Never replace assets under an existing tag; if a tag
+was created before a failure, leave it alone and use a new run.
 
-The Qt workflow checks the archived SDK in a clean Linux container by building
-a pinned pimio revision with Qt download hosts blocked. The Windows workflow
-checks the final ZIP in a separate Windows job, restricting `PATH` to Windows
-system directories and reading metadata with the bundled runtime. Both
-workflows generate a SHA-256 file for the release asset; the upstream hashes
-authenticate inputs, not the resulting repackaged bundle.
+Automated checks do not establish license compliance. Review and preserve
+applicable notices and provide corresponding source as required. The Qt
+[notice](qt/linux-NOTICE.txt) records unresolved source and license questions.
+The ExifTool installer includes ExifTool and Strawberry Perl components; review
+the [upstream distribution](https://oliverbetz.de/pages/Artikel/ExifTool-for-Windows),
+[ExifTool source](https://downloads.sourceforge.net/project/exiftool/Image-ExifTool-13.64.tar.gz),
+[Perl source](https://www.cpan.org/src/5.0/perl-5.32.1.tar.gz),
+[Strawberry Perl components](https://strawberryperl.com/release-notes/5.32.1.1-64bit.html)
+and [launcher source](https://oliverbetz.de/pages/Artikel/Portable-Perl-Applications)
+and their licenses before redistribution.
 
-## Publish a revision
+## Consuming
 
-After merging the reviewed manifest and workflow changes into `main`, run the
-appropriate workflow from the GitHub Actions tab on `main`. The Qt workflow
-uses Qt 6.8.3 and generates a unique release tag containing its run ID and
-attempt; it does not require workflow inputs or environment approval. For
-ExifTool, configure the `exiftool-release` environment with required reviewers;
-its workflow also generates a unique tag containing its run ID and attempt.
-Check the corresponding source and notices before publishing; the automated
-file checks do not replace this review. The workflows verify their inputs and
-test the packaged output before creating a release. A failure must be
-investigated rather than bypassed; if a tag was created before a later failure,
-leave it alone and use a new revision.
-
-The Qt container blocks known Qt download hosts during the build but does not
-enforce GitHub-only egress. The workflow verifies a public GitHub release
-download on a runner after publication; cloud-agent access should also be
-checked from the intended environment.
-
-Record the release tag, exact asset name, and published SHA-256 when proposing
-downstream adoption. The checksum is for the bytes produced by that specific
-run, so it must not be guessed from an upstream installer or archive checksum.
-
-## Consume a pinned bundle
-
-For Linux, replace the placeholders below with values from a reviewed release
-and its checksum file. `curl --location` is required because GitHub redirects
-release downloads to its asset host.
+Pin the release tag, exact asset name and SHA-256 together. For example:
 
 ```sh
-tag='qt-linux-6.8.3-1'
-asset='qt-6.8.3-linux-x86_64-gcc_64.tar.gz'
+tag='<reviewed-release-tag>'
+asset='<reviewed-asset-name>'
 sha256='<reviewed-sha256>'
-curl --fail --location --output "$asset" \
+curl --fail --show-error --location --output "$asset" \
   "https://github.com/dtmland/pimio-deps/releases/download/$tag/$asset"
 printf '%s  %s\n' "$sha256" "$asset" | sha256sum --check
-mkdir -p Qt
-tar -xzf "$asset" -C Qt
-export CMAKE_PREFIX_PATH="$PWD/Qt/6.8.3/gcc_64"
 ```
 
-For Windows, pin the corresponding ExifTool release tag, ZIP name and digest
-in the consumer's configuration. Verify the SHA-256 with `Get-FileHash` before
-extracting, and keep `exiftool.exe` together with its `exiftool_files`
-directory. The bundle contains its own runtime; do not install Perl separately.
-
-## Adding or updating a dependency
-
-1. Establish which consumer owns the version and the precise platform,
-   architecture and features it needs. First check whether that exact binary
-   can be pinned from an existing GitHub release.
-2. In a reviewed change, record upstream URLs, versions, architecture, expected
-   SHA-256 digests, provenance, licenses, notices and corresponding source.
-   Verify digests independently against a trustworthy upstream or reviewed
-   reference; a digest obtained only from the same untrusted download is not
-   an integrity check.
-3. Add a workflow that verifies every input before use, packages the necessary
-   files and notices, and tests the resulting bundle on the target platform.
-   Exercise it in a clean environment with no dependency on the original host.
-4. Publish a new revision only after review and successful checks. Record the
-   generated bundle SHA-256 and provenance with the release.
-5. In a separate consumer change, pin the explicit release tag, asset name and
-   SHA-256. Verify the digest before extracting or executing the download.
-
-## Rollback
-
-Roll back by changing the consumer's tag, asset name and SHA-256 together to
-the last known-good release. Do not mutate or republish the old asset. If a
-bundle must be withdrawn, coordinate with consumers before removing it and
-publish a replacement under a new revision.
+Consumers are responsible for installing or assembling the downloaded
+artifacts. Roll back by changing the tag, asset name and checksum together to
+the previous release.

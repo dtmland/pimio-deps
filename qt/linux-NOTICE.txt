@@ -1,9 +1,9 @@
-Qt 6.8.3 Linux x86_64 SDK bundle
+Qt 6.8.3 Linux x86_64 artifact mirror
 
-The binary files are the Qt Company online-installer packages identified in
-linux-6.8.3-archives.tsv, with configuration files adjusted for relocation.
-Qt and its included third-party components have their own copyright notices
-and license terms. Preserve the license and attribution files in this bundle.
+The unmodified binary archives are the Qt Company online-installer packages
+identified in linux-6.8.3-archives.tsv. Qt and its included third-party
+components have their own copyright notices and license terms. Preserve the
+license and attribution files in the archives.
 Qt is available under commercial and various open-source licenses; see
 https://www.qt.io/licensing/ and https://doc.qt.io/qt-6/licenses-used-in-qt.html.
 The recipient is responsible for meeting the applicable license obligations.
@@ -15,10 +15,10 @@ https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
 The installer archives have build timestamp 202503201345. The exact source
 revisions used for these binaries and the complete set of included third-party
 components have not been independently established.
-The source archive is published alongside the SDK after SHA-256 verification.
+The source archive is published alongside the binaries after SHA-256 verification.
 The binary-to-source mapping and completeness of third-party notices still
-require review. ICU library filenames are listed in provenance/icu-libraries.txt.
-Publication is blocked pending a complete license and source audit.
+require review. A complete license and source audit is required before
+publication.
 
 The public Qt v6.8.3 Git tags point to the following source commits; their
 identity as the exact source of the online-installer binaries is not verified:
@@ -29,18 +29,10 @@ qtshadertools  https://github.com/qt/qtshadertools/tree/75786914936b73212ae342f8
 qtimageformats https://github.com/qt/qtimageformats/tree/3b6b1fb96041f1bc85a8f42593bef2ee7bcdca6c
 qtmultimedia   https://github.com/qt/qtmultimedia/tree/2bf1135261bf0c346c88005c2c4d53efc0d2edd9
 
-This is a minimal, purpose-built SDK rather than a complete aqt desktop
-installation. It omits qttools, translations and Wayland packages; the smoke
-test is limited to the specified offscreen pimio build and plugin probe.
-The clean smoke container denies the listed Qt hostnames, but it does not
-enforce a GitHub-only egress allowlist. Native packages are installed before
-the smoke run. Public release verification uses an unauthenticated GitHub
-Actions runner; access from the intended cloud-agent host is a separate check.
+These archives are not a complete Qt desktop installation. They omit qttools,
+translations and Wayland packages. They are not extracted, relocated or tested
+by the publishing workflow.
 
-The builder recognizes only versioned ICU 73.2 libraries and includes the
-verified full ICU 73.2 license and third-party notices. This identification is
-based on filenames, not proof of the complete source provenance or coverage of
-other included components. Unknown ICU versions fail closed.
-Publishing requires a protected qt-linux-release environment with required
-reviewers and explicit legal review at dispatch.
-Repository administrators must configure the environment and required reviewers.
+The mirror includes the verified ICU 73.2 license and third-party notices.
+The ICU version was inferred from library filenames, not proof of complete
+source provenance or coverage of other included components.
