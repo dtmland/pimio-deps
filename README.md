@@ -7,10 +7,10 @@ archive source; they do not build or test them.
 | Workflow | Published artifacts | Reviewed pins |
 | --- | --- | --- |
 | Linux Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-linux.txt), [workflow](.github/workflows/qt-linux-download.yml) |
-| Windows Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars, portable ExifTool 13.65 x64 ZIP and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
+| Windows Qt 6.8.3 | Nine original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-windows.txt), [workflow](.github/workflows/qt-windows-download.yml) |
 | macOS Qt 6.8.3 | Seven original `.7z` archives, upstream `.sha1` sidecars and `SHA256SUMS` as release assets and a 30-day Actions artifact | [URL list](qt/qt-archives-mac.txt), [workflow](.github/workflows/qt-mac-download.yml) |
 | Qt archive URL list | Resolved URLs as a 30-day Actions artifact | [workflow](.github/workflows/qt-archive-urls.yml) |
-| Windows ExifTool 13.64 | Original x64 installer and its `.sha256` file | [workflow](.github/workflows/exiftool-windows-x64.yml), checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml) |
+| Windows ExifTool | Original 13.64 x64 installer, portable 13.65 x64 ZIP and their `.sha256` files | [workflow](.github/workflows/exiftool-windows-x64.yml); installer checked against the [winget manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OliverBetz/ExifTool/13.64/OliverBetz.ExifTool.installer.yaml), ZIP checksum generated at download time |
 | Windows NASM 2.16.03 | Original x64 ZIP and its `.sha256` file | [workflow](.github/workflows/nasm-windows-x64.yml) |
 | Visual Studio 17 Build Tools | Bootstrapper and its `.sha256` file | [workflow](.github/workflows/vs-build-tools.yml); upstream URL is not version-pinned |
 | AOM v3.14.1 | Source tarball and its `.sha256` file | [workflow](.github/workflows/aom-source.yml); upstream tag checked against a pinned commit |
@@ -22,11 +22,11 @@ Actions artifact. It downloads and checks each archive against Qt's adjacent
 The SHA-1 sidecars come from the same server and do not independently
 authenticate the downloads; generated `SHA256SUMS` files identify the archives
 and sidecars for later comparisons. Previously published releases remain
-available for consumers that depend on those formats. The standalone ExifTool
-13.64 workflow publishes an installer. The Windows Qt workflow also includes
-`exiftool-13.65_64.zip` from SourceForge for portable use after extraction.
-Its ZIP integrity is checked and its generated SHA-256 is recorded in
-`SHA256SUMS`, but that checksum is not independently reviewed.
+available for consumers that depend on those formats. The Windows ExifTool
+workflow publishes the 13.64 installer and `exiftool-13.65_64.zip` from
+SourceForge for portable use after extraction. The ZIP's integrity is checked
+and its generated SHA-256 is recorded in a `.sha256` sidecar, but that checksum
+is not independently reviewed.
 The Visual Studio bootstrapper is not an offline layout: installation downloads
 additional components from Microsoft. Its URL can change between runs, and its
 generated checksum identifies the downloaded bytes but does not independently
