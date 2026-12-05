@@ -24,6 +24,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     outputs:
       asset_sha256: ${{ steps.digest.outputs.asset_sha256 }}
+      release_tag: ${{ steps.digest.outputs.release_tag }}
     steps:
       - name: Check out main commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -78,7 +79,9 @@ jobs:
 
       - name: Record tested asset digest
         id: digest
-        run: echo "asset_sha256=$(sha256sum qt-linux-dist/qt-6.8.3-linux-x86_64-gcc_64.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "asset_sha256=$(sha256sum qt-linux-dist/qt-6.8.3-linux-x86_64-gcc_64.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Recheck and publish without overwrite
         shell: bash
@@ -96,6 +99,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: {}
     env:
+      RELEASE_TAG: ${{ needs.bundle.outputs.release_tag }}
       EXPECTED_SHA256: ${{ needs.bundle.outputs.asset_sha256 }}
     steps:
       - name: Download public assets through redirects and verify
